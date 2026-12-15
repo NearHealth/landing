@@ -113,6 +113,7 @@ src/
 
 public/
 ├── fonts.css                        # @font-face for Gilroy (self-hosted)
+├── open-app.html                    # Care-link emails land here (?care_link=<token>): 3s loader, then opens the Near app
 ├── signatures/                      # Unlisted team page (direct link only, noindex): email-signature GIFs
 │   ├── index.html                   # Edit the GROUPS list here when adding a person
 │   └── gifs/                        # One GIF per person / shared inbox (compressed, ~496px wide)
