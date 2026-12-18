@@ -221,7 +221,9 @@
     var LOAD_MS = 3000
     var FALLBACK_MS = 1500
 
-    var careLink = new URLSearchParams(location.search).get('care_link')
+    var params = new URLSearchParams(location.search)
+    var resetToken = params.get('password_reset')
+    var careLink = resetToken || params.get('care_link')
     var ua = navigator.userAgent
     var isAndroid = /Android/i.test(ua)
     // iPadOS Safari reports itself as a Mac; only the touch screen tells them apart.
@@ -245,7 +247,9 @@
       return
     }
 
-    var deepLink = 'nearhealthapp://onboarding/policy_activation?care_link=' + encodeURIComponent(careLink)
+    var deepLink = resetToken
+      ? 'nearhealthapp://password-reset?care_link=' + encodeURIComponent(resetToken) + '&type=password_reset'
+      : 'nearhealthapp://onboarding/policy_activation?care_link=' + encodeURIComponent(careLink)
 
     setTimeout(function () {
       if (!isAndroid && !isIOS) {

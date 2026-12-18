@@ -1,10 +1,11 @@
 import { test, expect } from '@playwright/test'
 
-// e2e coverage for /open-app.html, the page the activation and invitation
-// emails link to: a 3s loader, then the care link is handed to the mobile app.
+// e2e coverage for /open-app.html, the page the activation, invitation and
+// password reset emails link to: a 3s loader, then the token is handed to the mobile app.
 
 const BASE = 'http://localhost:5188/landing/open-app.html'
 const DEEP_LINK = 'nearhealthapp://onboarding/policy_activation?care_link=aaa.bbb-_.ccc'
+const RESET_DEEP_LINK = 'nearhealthapp://password-reset?care_link=aaa.bbb-_.ccc&type=password_reset'
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
 const ANDROID = 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'
@@ -48,6 +49,18 @@ for (const [device, userAgent, hint, href] of [
     })
   })
 }
+
+test.describe('password reset link', () => {
+  test.use({ userAgent: IPHONE })
+
+  test('opens the app on the reset screen, and the button does too', async ({ page }) => {
+    const launches = await open(page, '?password_reset=aaa.bbb-_.ccc')
+    await page.clock.runFor(3100)
+    await expect.poll(() => launches).toEqual([RESET_DEEP_LINK])
+    await page.clock.runFor(2000)
+    await expect(page.getByRole('link', { name: 'Open the app' })).toHaveAttribute('href', RESET_DEEP_LINK)
+  })
+})
 
 test.describe('computer', () => {
   test.use({ userAgent: MAC, hasTouch: false })
