@@ -1,6 +1,6 @@
 ---
 title: Terms of Service
-lastUpdated: June 22, 2026
+lastUpdated: December 28, 2026
 ---
 
 Welcome to Near. These Terms of Service (“Terms”) govern your access to and use of the Near website.
@@ -9,7 +9,7 @@ By using this website, you agree to these Terms. If you do not agree, you should
 
 ## 1. About Near
 
-NEARHEALTH LLC operates Near (“Near,” “we,” “our,” or “us”).
+NEARHEALTH INC. operates Near (“Near,” “we,” “our,” or “us”).
 
 Near is a healthcare technology company developing tools to improve coordination, access, and navigation across healthcare ecosystems, including brokers, FMOs, agencies, providers, MSOs, and related organizations.
 
@@ -33,7 +33,7 @@ You agree not to:
 
 When you submit a form through the Near website, including “Get Early Access” or “Talk to Us,” you may provide information such as your name, work email, organization details, role, and any message you choose to include.
 
-Submitting a form does not create a customer relationship, provider relationship, broker relationship, partnership, employment relationship, or service agreement with NEARHEALTH LLC.
+Submitting a form does not create a customer relationship, provider relationship, broker relationship, partnership, employment relationship, or service agreement with NEARHEALTH INC.
 
 Form submissions are for informational and communication purposes only and do not guarantee access to any product, service, or future availability.
 
@@ -43,7 +43,7 @@ After submission, our team may contact you using the information provided.
 
 The content on this website is for general informational purposes only.
 
-NEARHEALTH LLC does not provide medical diagnosis, treatment, emergency care, insurance enrollment, legal advice, or financial advice through this website.
+NEARHEALTH INC. does not provide medical diagnosis, treatment, emergency care, insurance enrollment, legal advice, or financial advice through this website.
 
 If you are experiencing a medical emergency, call 911 or contact emergency services immediately.
 
@@ -51,13 +51,13 @@ You should consult qualified professionals for any medical, insurance, legal, or
 
 ## 5. Intellectual Property
 
-All content on this website, including text, graphics, logos, designs, and branding elements, is owned by NEARHEALTH LLC or its licensors and is protected by applicable intellectual property laws.
+All content on this website, including text, graphics, logos, designs, and branding elements, is owned by NEARHEALTH INC. or its licensors and is protected by applicable intellectual property laws.
 
 You may not copy, reproduce, distribute, or use any content without prior written permission.
 
 ## 6. Third-Party Links
 
-This website may contain links to third-party websites or services. NEARHEALTH LLC is not responsible for the content, security, or privacy practices of those third parties.
+This website may contain links to third-party websites or services. NEARHEALTH INC. is not responsible for the content, security, or privacy practices of those third parties.
 
 ## 7. Availability and Changes
 
@@ -71,7 +71,7 @@ This website is provided on an “as is” and “as available” basis. We make
 
 ## 9. Limitation of Liability
 
-To the fullest extent permitted by law, NEARHEALTH LLC shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising from your use of or inability to use the website.
+To the fullest extent permitted by law, NEARHEALTH INC. shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising from your use of or inability to use the website.
 
 ## 10. Contact Us
 
