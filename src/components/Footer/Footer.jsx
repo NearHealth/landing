@@ -34,6 +34,9 @@ export default function Footer() {
           <a href="https://elevenlabs.io/startup-grants" target="_blank" rel="noopener noreferrer">
             <img src="https://eleven-public-cdn.elevenlabs.io/payloadcms/pwsc4vchsqt-ElevenLabsGrants.webp" alt="ElevenLabs" style={{ width: '140px' }} loading="lazy" />
           </a>
+          <a href="https://www.nvidia.com/en-us/startups/" target="_blank" rel="noopener noreferrer">
+            <img src={asset('assets/images/nvidia-inception-badge.png')} alt="NVIDIA Inception Program" width="140" height="51" loading="lazy" />
+          </a>
         </div>
         <div className="footer-socials">
           <a href="https://www.linkedin.com/company/nearhealth/" className="social-icon" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
