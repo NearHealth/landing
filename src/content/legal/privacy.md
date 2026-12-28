@@ -1,9 +1,9 @@
 ---
 title: Privacy Policy
-lastUpdated: June 22, 2026
+lastUpdated: December 28, 2026
 ---
 
-NEARHEALTH LLC (“Near,” “we,” “our,” or “us”) respects your privacy. This Privacy Policy explains how we collect, use, and protect information when you interact with our website and related online forms.
+NEARHEALTH INC. (“Near,” “we,” “our,” or “us”) respects your privacy. This Privacy Policy explains how we collect, use, and protect information when you interact with our website and related online forms.
 
 This Privacy Policy applies to information collected through Near’s website, including forms such as “Get Early Access” and “Talk to Us,” as well as general website usage. It does not currently apply to any future platform, mobile application, provider portal, broker portal, patient portal, or other healthcare workflows, which may be governed by separate terms and privacy notices.
 
@@ -50,7 +50,7 @@ We may share information with:
 
 These third parties are permitted to process information only as necessary to provide services to us.
 
-We may also disclose information if required by law, regulation, legal process, or to protect the rights, safety, or security of NEARHEALTH LLC, our users, or others.
+We may also disclose information if required by law, regulation, legal process, or to protect the rights, safety, or security of NEARHEALTH INC., our users, or others.
 
 ## 5. Data Security
 
