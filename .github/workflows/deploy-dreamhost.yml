@@ -65,7 +65,8 @@ jobs:
           mkdir -p near.health-backups
           commit=$(grep -om1 -E 'commit [0-9a-f]{7}' near.health/index.html | cut -d' ' -f2)
           name="near.health-$(date -u +%Y%m%d-%H%M%S)-${commit:-unknown}.tar.gz"
-          tar -czf near.health-backups/partial -C near.health .
+          # .dh-diag is a root-owned link that DreamHost manages.
+          tar -czf near.health-backups/partial --exclude=./.dh-diag -C near.health .
           mv near.health-backups/partial "near.health-backups/$name"
           cd near.health-backups
           ls near.health-*.tar.gz | sort | head -n -5 | xargs -r rm --
