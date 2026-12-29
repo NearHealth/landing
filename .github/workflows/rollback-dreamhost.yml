@@ -62,4 +62,5 @@ jobs:
       - name: Verify the live site
         run: |
           set -o pipefail
-          curl -fsS https://near.health/ | cmp - <(ssh near.health cat near.health/index.html)
+          # Without -n, ssh reads the page that curl is piping to cmp.
+          curl -fsS https://near.health/ | cmp - <(ssh -n near.health cat near.health/index.html)
