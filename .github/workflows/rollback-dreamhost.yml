@@ -1,0 +1,65 @@
+name: Roll back DreamHost
+
+on:
+  workflow_dispatch:
+    inputs:
+      backup:
+        description: Backup file to restore (empty = the most recent one)
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dreamhost
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: dreamhost
+      url: https://near.health
+    steps:
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.DREAMHOST_SSH_KEY }}
+          SSH_USER: ${{ secrets.DREAMHOST_USER }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          echo 'near.health ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJSixWfIiWeYPlZxcjZAqu/EI88frrCLHir+G48LqUxB' > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<EOF
+          Host near.health
+            User $SSH_USER
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            BatchMode yes
+            ConnectTimeout 15
+            ServerAliveInterval 15
+          EOF
+
+      - name: Restore the backup
+        env:
+          BACKUP: ${{ inputs.backup }}
+        run: |
+          if [[ -n "$BACKUP" && ! "$BACKUP" =~ ^near\.health-[0-9a-z-]+\.tar\.gz$ ]]; then
+            echo "::error::Invalid backup name"
+            exit 1
+          fi
+          ssh near.health bash -s -- "$BACKUP" <<'EOF'
+          set -eu
+          cd ~/near.health-backups
+          echo "Backups:"
+          ls near.health-*.tar.gz
+          backup=${1:-$(ls near.health-*.tar.gz | sort | tail -n 1)}
+          tar -xzf "$backup" -C ~/near.health
+          echo "Restored $backup"
+          EOF
+
+      - name: Verify the live site
+        run: |
+          set -o pipefail
+          curl -fsS https://near.health/ | cmp - <(ssh near.health cat near.health/index.html)
