@@ -1,0 +1,84 @@
+name: Deploy to DreamHost
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dreamhost
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: dreamhost
+      url: https://near.health
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx playwright install chromium
+
+      - run: npm run build:production
+
+      - name: Check the bundle
+        run: |
+          if grep -rlF -e '<div id="root"></div>' -e 'nearhealth.github.io' production; then
+            echo "::error::Files above are not prerendered or still point to GitHub Pages"
+            exit 1
+          fi
+
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.DREAMHOST_SSH_KEY }}
+          SSH_USER: ${{ secrets.DREAMHOST_USER }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          echo 'near.health ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJSixWfIiWeYPlZxcjZAqu/EI88frrCLHir+G48LqUxB' > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<EOF
+          Host near.health
+            User $SSH_USER
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            BatchMode yes
+            ConnectTimeout 15
+            ServerAliveInterval 15
+          EOF
+
+      - name: Back up the live site
+        run: |
+          ssh near.health bash -s <<'EOF'
+          set -eu
+          umask 077
+          mkdir -p near.health-backups
+          commit=$(grep -om1 -E 'commit [0-9a-f]{7}' near.health/index.html | cut -d' ' -f2)
+          name="near.health-$(date -u +%Y%m%d-%H%M%S)-${commit:-unknown}.tar.gz"
+          # .dh-diag is a root-owned link that DreamHost manages.
+          tar -czf near.health-backups/partial --exclude=./.dh-diag -C near.health .
+          mv near.health-backups/partial "near.health-backups/$name"
+          cd near.health-backups
+          ls near.health-*.tar.gz | sort | head -n -5 | xargs -r rm --
+          echo "Backups:"
+          ls near.health-*.tar.gz
+          EOF
+
+      - name: Upload
+        run: |
+          # Assets first, so a new page never points to a file that is not there yet.
+          rsync -rzv --checksum --exclude='*.html' production/ near.health:near.health/
+          rsync -rzv --checksum production/ near.health:near.health/
+
+      - name: Verify the live site
+        run: curl -fsS https://near.health/ | grep -F "commit $GITHUB_SHA"

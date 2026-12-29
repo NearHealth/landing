@@ -47,11 +47,20 @@ npm run deploy:mark                                    # after uploading, record
 
 **Auto-deploy.** Pushes to `main` trigger `.github/workflows/deploy.yml`, which runs `npm ci → playwright install chromium → npm run build` and publishes `dist/` to GitHub Pages via `actions/deploy-pages@v4`.
 
-**Static hosting (DreamHost).** `./build-production.sh` produces a self-contained `./production/` bundle for any plain static host (Apache, no Node runtime, no env vars):
+**Publishing near.health (DreamHost).** This never runs on its own. Both workflows are in the repo's **Actions** tab, under **Run workflow**, and run from `main` only:
+
+- **Deploy to DreamHost** (`deploy-dreamhost.yml`) builds `main` from scratch, saves a backup of the live site, uploads the full `production/` bundle, and checks that near.health serves the new commit. It never deletes files on the server.
+- **Roll back DreamHost** (`rollback-dreamhost.yml`) restores a backup. Leave the field empty to restore the most recent one, which is the site as it was just before the last deploy. To go further back, paste a file name from the list in any deploy or rollback log, e.g. `near.health-20261229-140000-f282f03.tar.gz` (UTC time and commit). The last 5 backups are kept in `~/near.health-backups` on the server.
+
+A rollback does not change `main`: revert the bad commit too, or the next deploy publishes it again. It also does not remove pages that were added after the backup.
+
+The workflows log in over SSH with the `DREAMHOST_SSH_KEY` and `DREAMHOST_USER` secrets of the `dreamhost` environment, and trust only the server key written in both files. If DreamHost moves the site to another server, update that key.
+
+**Static hosting (manual upload).** The fallback when the workflows can't be used. `./build-production.sh` produces a self-contained `./production/` bundle for any plain static host (Apache, no Node runtime, no env vars):
 
 1. Builds with `--base=/` so assets resolve at the domain root, then runs the prerender for SEO + fast first paint.
 2. `scripts/fix-production-urls.mjs` rewrites the URLs Vite's `--base` can't reach — `canonical` / `og:*` / `twitter:*` tags, the `sitemap.xml` `<loc>`, the `robots.txt` `Sitemap:` line, and the font `<link rel=preload>` hrefs — from the GitHub Pages URL to `https://near.health` (override via `SITE_URL=…`). This step runs independently of the prerender, so a Playwright flake can't ship stale SEO URLs.
-3. **Deploy (incremental):** the build stages just the changed files into `production-upload/`. Upload the *contents* of `production-upload/` to the domain's web root via SFTP or the DreamHost file manager (directory structure is preserved), and delete any files the report lists under *Removed* (also saved to `.deploy/to-delete.txt`). On a **first deploy** — when no baseline exists yet — upload the full *contents* of `production/` instead. No `.htaccess` needed for routing — in-page nav is hash-only. Do **not** upload `.env`, `src/`, or `node_modules/`.
+3. **Deploy (incremental):** the build stages just the changed files into `production-upload/`. Upload the *contents* of `production-upload/` to the domain's web root via SFTP or the DreamHost file manager (directory structure is preserved), and delete any files the report lists under *Removed* (also saved to `.deploy/to-delete.txt`). On a **first deploy** (no baseline exists yet), or when the last deploy came from GitHub Actions (your local baseline is out of date), upload the full *contents* of `production/` instead. No `.htaccess` needed for routing — in-page nav is hash-only. Do **not** upload `.env`, `src/`, or `node_modules/`.
 4. **Record the baseline:** after uploading, run `npm run deploy:mark` to snapshot the now-live files (content hashes → `.deploy/manifest.json`). The next build diffs against this.
 
 **Incremental uploads.** `./build-production.sh` wipes and regenerates the whole `production/` bundle each run (so mtimes can't reveal what changed) and finishes by running `scripts/deploy-diff.mjs`. That script content-hashes the fresh bundle, diffs it against the last recorded baseline (`.deploy/manifest.json`), prints **New / Modified / Removed** files with sizes, and copies only the changed files into `production-upload/` (paths preserved). The build is **read-only** — it never updates the baseline; you do that explicitly with `npm run deploy:mark` after uploading, so a forgotten `mark` re-lists a few unchanged files (safe) instead of skipping one. Note: the `buildStamp` plugin re-stamps a build time/commit into the HTML on every build, so `index.html`, `terms/index.html`, and `privacy/index.html` always show as *Modified* even with no source change (a few KB each). `.deploy/` and `production-upload/` are git-ignored local state.
@@ -141,7 +150,10 @@ tests/
 ├── inspect-bg.spec.ts               # Background diagnostic
 └── visual/                          # Per-section visual regression + snapshots
 
-.github/workflows/deploy.yml         # GitHub Pages auto-deploy on push to main
+.github/workflows/
+├── deploy.yml                       # GitHub Pages auto-deploy on push to main
+├── deploy-dreamhost.yml             # near.health deploy, run by hand: build → backup → upload
+└── rollback-dreamhost.yml           # near.health rollback, run by hand: restores a backup
 vercel.json                          # /landing/* path rewrites for Vercel
 build-production.sh                  # Manual build for generic hosts → ./production/ + incremental-deploy diff
 ```
