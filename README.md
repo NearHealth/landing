@@ -45,7 +45,7 @@ SITE_URL=https://www.near.health ./build-production.sh # override the public dom
 npm run deploy:mark                                    # after uploading, record this deploy as the new baseline
 ```
 
-**Auto-deploy.** Pushes to `main` trigger `.github/workflows/deploy.yml`, which runs `npm ci → playwright install chromium → npm run build` and publishes `dist/` to GitHub Pages via `actions/deploy-pages@v4`.
+**Auto-deploy.** Pushes to `main` trigger `.github/workflows/deploy.yml`, which runs `npm ci → playwright install chromium → npm run build` and publishes `dist/` to GitHub Pages via `actions/deploy-pages@v5`.
 
 **Publishing near.health (DreamHost).** This never runs on its own. Both workflows are in the repo's **Actions** tab, under **Run workflow**, and run from `main` only:
 
