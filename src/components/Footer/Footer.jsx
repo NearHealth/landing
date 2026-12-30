@@ -37,6 +37,9 @@ export default function Footer() {
           <a href="https://www.nvidia.com/en-us/startups/" target="_blank" rel="noopener noreferrer">
             <img src={asset('assets/images/nvidia-inception-badge.png')} alt="NVIDIA Inception Program" width="140" height="51" loading="lazy" />
           </a>
+          <a href="https://startup.google.com/" target="_blank" rel="noopener noreferrer">
+            <img src={asset('assets/images/google-for-startups.svg')} alt="Google for Startups" width="155" height="19" loading="lazy" />
+          </a>
         </div>
         <div className="footer-socials">
           <a href="https://www.linkedin.com/company/nearhealth/" className="social-icon" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
